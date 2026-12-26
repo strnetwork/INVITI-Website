@@ -6,7 +6,7 @@
 
 | Remote     | 位址                                          | 說明                   |
 | ---------- | --------------------------------------------- | ---------------------- |
-| `origin`   | `STRfong/INVITI-Website`                      | 自己的 fork，可以 push |
+| `origin`   | `strnetwork/INVITI-Website`                   | 自己的 fork，可以 push |
 | `upstream` | `jerry914/INVITI-Website`                     | 原始 repo，只拉取更新  |
 
 檢查指令：

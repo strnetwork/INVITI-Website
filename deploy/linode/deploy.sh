@@ -11,7 +11,7 @@ set -euo pipefail
 # DEPLOY_* 環境變數只給測試用；經 sudo 呼叫時環境變數會被清掉，不會被外部覆寫
 PROJECT_DIR=${DEPLOY_PROJECT_DIR:-/opt/inviti-website}
 LOCK_FILE=${DEPLOY_LOCK_FILE:-/run/lock/inviti-website-deploy.lock}
-IMAGE=ghcr.io/strfong/inviti-website
+IMAGE=ghcr.io/strnetwork/inviti-website
 SERVICE=inviti-website              # compose 服務名稱（不能叫 web，見 docker-compose.yml）
 APP_PORT=8080
 TAG_VAR=INVITI_WEBSITE_IMAGE_TAG     # .env 裡記錄目前版本的變數

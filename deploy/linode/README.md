@@ -17,7 +17,7 @@
 
 | 服務 | 映像 | mem_limit | 備註 |
 | --- | --- | --- | --- |
-| inviti-website | `ghcr.io/strfong/inviti-website:<SHA>` | 64m | nginx:1.30-alpine，只接 `proxy` 網路，alias `inviti-website-web` |
+| inviti-website | `ghcr.io/strnetwork/inviti-website:<SHA>` | 64m | nginx:1.30-alpine，只接 `proxy` 網路，alias `inviti-website-web` |
 
 **服務名稱不能叫 `web`、`nginx` 這類通用名稱**：compose 會把服務名稱登記成 `proxy` 網路上的 DNS 名稱，而 tool-web、vipsystem 的 nginx 也接在 `proxy` 上、以 `web:8080` 連自己的應用。2026-10-27 這裡原本叫 `web`，tool-web 重建後 nginx 解析到官網容器，`tool.strnetwork.cc` 顯示成官網約 6 分鐘。`tests/test_deploy.sh` 會檢查服務名稱帶 `inviti-website` 前綴。
 
@@ -32,7 +32,7 @@ nginx 設定（`deploy/linode/nginx/default.conf`）建進映像裡，改設定�
 `.github/workflows/deploy.yml`：
 
 1. **test**：`npm ci` + `npm run build`（專案沒有測試，至少確認建置過得了）。PR 到 `main` 只跑這一步。
-2. **build**：用 `deploy/linode/Dockerfile` 建置 `linux/amd64` 映像，先在 runner 上跑 `deploy/linode/tests/smoke_image.sh`（首頁、前端路由、assets 快取標頭與 gzip、404、容器內 wget），通過才推到 private GHCR：`ghcr.io/strfong/inviti-website:<40 碼 commit SHA>` 與 `:main`。
+2. **build**：用 `deploy/linode/Dockerfile` 建置 `linux/amd64` 映像，先在 runner 上跑 `deploy/linode/tests/smoke_image.sh`（首頁、前端路由、assets 快取標頭與 gzip、404、容器內 wget），通過才推到 private GHCR：`ghcr.io/strnetwork/inviti-website:<40 碼 commit SHA>` 與 `:main`。
 3. **deploy**：repo variable `DEPLOY_ENABLED` 為 `true` 時，先經 Tailscale 以 `tag:ci` 加入 tailnet，再用受限的 SSH 金鑰連到主機執行 `deploy.sh <commit SHA>`。
 4. **cleanup**：GHCR 只保留最近 20 個版本，失敗不影響部署。
 
@@ -104,7 +104,7 @@ install -o root -g root -m 600 /dev/null /opt/inviti-website/.env
 
 ### 2. GHCR 登入（已完成，共用）
 
-主機以 STRfong 的 classic PAT（只勾 `read:packages`）登入 GHCR，可讀 STRfong 名下所有 private 映像，包含 `inviti-website`，不用另外設定。PAT 到期的處理見 VIPSystem 的 `deploy/linode/README.md`。
+主機以 STRfong 的 classic PAT（只勾 `read:packages`）登入 GHCR，STRfong 是 `strnetwork` 的 owner，可讀該 org 的 private 映像，包含 `inviti-website`，不用另外設定。PAT 到期的處理見 VIPSystem 的 `deploy/linode/README.md`。
 
 ### 3. sudo 權限
 
@@ -129,33 +129,33 @@ ssh -i <金鑰> deploy@100.102.167.108 ls         # 應該 exit 2
 ssh -i <金鑰> deploy@100.102.167.108            # 應該 exit 2，沒有 shell
 ```
 
-金鑰外洩時：刪掉 authorized_keys 那一行、`gh variable set DEPLOY_ENABLED --body false -R STRfong/INVITI-Website`，再重新產生金鑰。最多只能讓主機重新部署 GHCR 上已有的某個官網 commit，碰不到其他專案。
+金鑰外洩時：刪掉 authorized_keys 那一行、`gh variable set DEPLOY_ENABLED --body false -R strnetwork/INVITI-Website`，再重新產生金鑰。最多只能讓主機重新部署 GHCR 上已有的某個官網 commit，碰不到其他專案。
 
 ### 5. GitHub repo 設定
 
 **這個 repo 是 fork，GitHub 預設停用 fork 的 Actions**：先到 repo 的 Actions 分頁按「I understand my workflows, go ahead and enable them」。
 
 ```bash
-gh secret set DEPLOY_SSH_KEY -R STRfong/INVITI-Website < <私鑰檔>             # 設定後刪掉本機私鑰
-gh secret set DEPLOY_HOST -R STRfong/INVITI-Website --body 100.102.167.108                  # Tailscale IP
-gh secret set DEPLOY_KNOWN_HOSTS -R STRfong/INVITI-Website < <known_hosts 檔>  # 100.102.167.108 的 ed25519 主機金鑰，指紋 SHA256:KKPR8VSc7zXT+iztbm8P4zcfTu0L/z7L9dCVhlOPMXE
-gh secret set TS_OAUTH_CLIENT_ID -R STRfong/INVITI-Website --body <Trust credential 的 Client ID>
-gh secret set TS_AUDIENCE -R STRfong/INVITI-Website --body <Trust credential 的 Audience>
-gh variable set DEPLOY_ENABLED -R STRfong/INVITI-Website --body true          # 正式切換並確認穩定後才設
+gh secret set DEPLOY_SSH_KEY -R strnetwork/INVITI-Website < <私鑰檔>             # 設定後刪掉本機私鑰
+gh secret set DEPLOY_HOST -R strnetwork/INVITI-Website --body 100.102.167.108                  # Tailscale IP
+gh secret set DEPLOY_KNOWN_HOSTS -R strnetwork/INVITI-Website < <known_hosts 檔>  # 100.102.167.108 的 ed25519 主機金鑰，指紋 SHA256:KKPR8VSc7zXT+iztbm8P4zcfTu0L/z7L9dCVhlOPMXE
+gh secret set TS_OAUTH_CLIENT_ID -R strnetwork/INVITI-Website --body <Trust credential 的 Client ID>
+gh secret set TS_AUDIENCE -R strnetwork/INVITI-Website --body <Trust credential 的 Audience>
+gh variable set DEPLOY_ENABLED -R strnetwork/INVITI-Website --body true          # 正式切換並確認穩定後才設
 ```
 
 ### 6. Tailscale Trust credential（每個 repo 各一個）
 
 deploy job 先跑 `tailscale/github-action@v4`，以 `tag:ci` 臨時節點加入 strnetwork.cc 的 tailnet，job 結束自動登出。驗證用 workload identity federation（GitHub OIDC），GitHub 上不存長期有效的 Tailscale 密碼；`TS_OAUTH_CLIENT_ID`、`TS_AUDIENCE` 不是秘密。
 
-在 Tailscale 後台新增 Trust credential：Issuer GitHub、Subject `repo:STRfong/INVITI-Website:ref:refs/heads/main`（只有 main 的 workflow 能用）、Scope Auth Keys：Write、Tag `tag:ci`。ACL 不用改（已允許 `tag:ci` 連 `strfong-linode` 的 `tcp:22`）。主機架構與救援方式見 tool-web 的 `deploy/README.md`「Tailscale：SSH 只走 tailnet」。
+在 Tailscale 後台新增 Trust credential：Issuer GitHub、Subject `repo:strnetwork@373738433/INVITI-Website@1116550892:ref:refs/heads/main`（只有 main 的 workflow 能用；數字是 org 與 repo 的 ID，用 `gh api repos/strnetwork/INVITI-Website/actions/oidc/customization/sub` 查）、Scope Auth Keys：Write、Tag `tag:ci`。ACL 不用改（已允許 `tag:ci` 連 `strfong-linode` 的 `tcp:22`）。主機架構與救援方式見 tool-web 的 `deploy/README.md`「Tailscale：SSH 只走 tailnet」。
 
 ### 7. GHCR 套件設定
 
-第一次 build 推上 GHCR 後，到 STRfong 的 Packages → `inviti-website` → Package settings：
+第一次 build 推上 GHCR 後，到 `strnetwork` org 的 Packages → `inviti-website` → Package settings：
 
 - **Visibility** 維持 **Private**。
-- **Manage Actions access** 讓 `STRfong/INVITI-Website` 有 **Admin** 權限，cleanup job 才能刪除舊版本。
+- **Manage Actions access** 讓 `strnetwork/INVITI-Website` 有 **Admin** 權限，cleanup job 才能刪除舊版本。
 
 ## 日常操作（在主機 /opt/inviti-website）
 
@@ -164,8 +164,8 @@ deploy job 先跑 `tailscale/github-action@v4`，以 `tag:ci` 臨時節點加入
 | 看部署結果 | GitHub repo 的 Actions 頁面，`deploy` job 的 log 會印出新舊 tag 與健康檢查結果 |
 | 看目前版本 | `grep INVITI_WEBSITE_IMAGE_TAG .env` |
 | 手動部署某個 commit | `./deploy.sh <40 碼 SHA>` |
-| 退回上一版 | `docker image ls ghcr.io/strfong/inviti-website` 找上一個 SHA，`./deploy.sh <上一個 SHA>` |
-| 暫停自動部署 | `gh variable set DEPLOY_ENABLED --body false -R STRfong/INVITI-Website`（仍會建置，只是不部署） |
+| 退回上一版 | `docker image ls ghcr.io/strnetwork/inviti-website` 找上一個 SHA，`./deploy.sh <上一個 SHA>` |
+| 暫停自動部署 | `gh variable set DEPLOY_ENABLED --body false -R strnetwork/INVITI-Website`（仍會建置，只是不部署） |
 | 看 log | `docker compose logs -f --tail=100 inviti-website` |
 
 ## 搬遷：試跑與正式切換
