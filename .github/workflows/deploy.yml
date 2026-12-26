@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/strfong/inviti-website
+  IMAGE: ghcr.io/strnetwork/inviti-website
 
 jobs:
   # 專案沒有測試，至少確認 vite build 過得了；deploy.sh 的測試只在改到 deploy/ 時才有意義，放本機跑

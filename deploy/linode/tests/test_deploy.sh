@@ -12,7 +12,7 @@ NEW=2222222222222222222222222222222222222222
 # BAD：首頁回 500；NOSPA：首頁正常但前端路由 /blog 回 404（SPA fallback 壞掉）
 BAD=badbadbadbadbadbadbadbadbadbadbadbadbad0
 NOSPA=deaddeaddeaddeaddeaddeaddeaddeaddeaddead
-IMAGE=ghcr.io/strfong/inviti-website
+IMAGE=ghcr.io/strnetwork/inviti-website
 UP_WEB='compose up -d inviti-website'
 
 failures=0
